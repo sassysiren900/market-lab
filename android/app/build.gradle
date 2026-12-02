@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.marketlab.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.marketlab.app'
+        minSdk 23
+        targetSdk 35   // verify Play's current target API requirement before release
+        versionCode 1
+        versionName '1.0.0'
+    }
+    sourceSets {
+        // Single source of truth: the web app in ../../website is bundled as app assets.
+        main { assets.srcDirs = ['../../website'] }
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}

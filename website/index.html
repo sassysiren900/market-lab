@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Market Lab: an educational chart simulator for learning how technical indicators are calculated.">
+<title>Market Lab | Indicator learning simulator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--line:#2b3854;--txt:#edf3ff;--muted:#a9b6d0;--green:#35d49a;--red:#ff6b78;--blue:#79aaff;--gold:#f3c969}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#0b1020,#101a2d) fixed;color:var(--txt);font:16px/1.45 system-ui,Arial,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{padding:18px max(16px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:42px;height:42px;border-radius:10px}
+h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 12px}
+.sub,.muted{color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:18px auto;padding:0 16px 24px}
+.notice{background:#2a2416;border:1px solid #65552d;color:#f4dfaa;border-radius:10px;padding:12px;font-size:13px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.s8{grid-column:span 8}.s4{grid-column:span 4}.s6{grid-column:span 6}.s12{grid-column:span 12}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}
+select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px;font:inherit}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{background:var(--panel2);border-radius:11px;padding:12px;margin-top:8px}
+.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:20px;margin-top:4px}
+.chart{height:260px;background:#0d1528;border-radius:10px;padding:8px}.chart canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+button{border:0;border-radius:10px;padding:12px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:#081226}
+.secondary{background:#2a3957;color:var(--txt)}
+.link{background:none;color:var(--blue);padding:4px 8px;min-height:32px;font-weight:600;text-decoration:underline}
+:is(button,select,textarea,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.price{font-size:28px;font-weight:800}
+.bull{color:var(--green)}.bear{color:var(--red)}.neutral{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+ul.notes{list-style:none;margin:12px 0 0;padding:0}
+ul.notes li{background:var(--panel2);border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+ul.notes span{overflow-wrap:anywhere;white-space:pre-wrap}ul.notes small{display:block;color:var(--muted)}
+a{color:var(--blue)}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.s8,.s4,.s6{grid-column:span 12}.controls{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="brand"><img src="assets/app-icon.png" alt="" width="42" height="42"><div><h1>Market Lab</h1><div class="sub">Learn how technical indicators are calculated</div></div></div><span class="sub">Educational simulator · synthetic data</span></header>
+<main>
+<div class="notice"><strong>Educational use only.</strong> Prices here are randomly generated and the indicators are simplified. Market Lab gives no financial advice, trading signals, forecasts, broker connections or trade execution. Never use simulated results for real-money decisions.</div>
+<div class="grid">
+<section class="card s8" aria-labelledby="h-chart"><h2 id="h-chart">Market chart simulator</h2>
+<div class="controls">
+<div><label for="market">Market category</label><select id="market"></select></div>
+<div><label for="asset">Example instrument</label><select id="asset"></select></div>
+<div><label for="tf">Learning timeframe</label><select id="tf"><option value="0.0008">1 minute</option><option value="0.0018" selected>5 minutes</option><option value="0.003">15 minutes</option><option value="0.006">1 hour</option></select></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:14px 0 8px;gap:10px;flex-wrap:wrap">
+<div><div class="muted">Simulated reference price</div><div id="price" class="price" aria-live="polite">–</div></div><div id="change" class="muted">Synthetic data</div></div>
+<div class="chart"><canvas id="chart" role="img" aria-label="Line chart of simulated prices with two moving averages"></canvas></div>
+<div class="legend"><span><i style="background:#79aaff"></i>Price</span><span><i style="background:#f3c969"></i>EMA 9</span><span><i style="background:#35d49a"></i>EMA 21</span></div>
+<div class="actions"><button id="tick">Generate next candle</button><button class="secondary" id="reset">Reset simulation</button></div></section>
+
+<section class="card s4" aria-labelledby="h-ind"><h2 id="h-ind">Indicator learning panel</h2>
+<div class="muted">Descriptive calculations from the generated candles</div>
+<div class="metric"><small>RSI (14, Wilder smoothing)</small><strong id="rsi">–</strong><small id="rsiNote"></small></div>
+<div class="metric"><small>EMA (9)</small><strong id="ema9">–</strong></div>
+<div class="metric"><small>EMA (21)</small><strong id="ema21">–</strong></div>
+<div class="metric"><small>Trend description</small><strong id="trend">–</strong></div>
+<p class="muted">Indicators describe past price data. They do not establish what the next price will do.</p></section>
+
+<section class="card s6" aria-labelledby="h-j"><h2 id="h-j">Personal learning journal</h2>
+<label for="note">What did you observe?</label>
+<textarea id="note" rows="3" maxlength="500" placeholder="Example: EMA 9 crossed above EMA 21 while RSI was near 50."></textarea>
+<div class="actions"><button id="save">Save observation</button><button class="secondary" id="clear">Delete all</button></div>
+<div id="saved" class="muted" style="margin-top:10px" role="status">Entries stay on this device only.</div>
+<ul class="notes" id="notes"></ul></section>
+
+<section class="card s6" aria-labelledby="h-g"><h2 id="h-g">Indicator glossary</h2>
+<table><thead><tr><th scope="col">Tool</th><th scope="col">What it measures</th></tr></thead><tbody>
+<tr><td>RSI</td><td>Recent momentum on a 0–100 scale</td></tr>
+<tr><td>EMA</td><td>Smoothed average that weights recent prices more</td></tr>
+<tr><td>Timeframe</td><td>Scales how much each simulated candle moves</td></tr></tbody></table>
+<p class="muted">No indicator is reliable in every market condition.</p></section>
+
+<section class="card s12"><h2>Important information</h2>
+<p class="muted">Market Lab is a learning and visualization utility. All values are generated locally and are not live exchange quotes. There are no deposits, withdrawals, wagers, contracts, trade recommendations, broker links or order functions. The app does not collect or transmit personal data.</p>
+<p class="muted"><a href="docs/PRIVACY_POLICY.html">Privacy policy</a> · <a href="docs/RISK_DISCLOSURE.html">Risk disclosure</a> · <a href="docs/TERMS.html">Terms</a></p></section>
+</div></main>
+<footer>© 2026 Market Lab. An educational product, not a brokerage or investment adviser.</footer>
+<script>
+const $=x=>document.getElementById(x);
+const ASSETS={Forex:[["EUR/USD",1.0842,5],["GBP/USD",1.2710,5],["USD/JPY",151.20,3]],
+Crypto:[["BTC/USD",64000,2],["ETH/USD",3100,2]],Commodities:[["Gold (XAU/USD)",2350,2]],
+Indices:[["US 500 (example)",5200,2]],Stocks:[["Example Corp (fictional)",180,2]]};
+let prices=[],dec=5;
+const cur=()=>ASSETS[$('market').value].find(a=>a[0]===$('asset').value);
+const step=p=>p*(Math.random()-.5)*parseFloat($('tf').value);
+function emaSeries(a,n){const k=2/(n+1),o=[a[0]];for(let i=1;i<a.length;i++)o.push(a[i]*k+o[i-1]*(1-k));return o}
+function rsi(a,n=14){if(a.length<n+1)return null;let g=0,l=0;
+for(let i=1;i<=n;i++){const d=a[i]-a[i-1];d>=0?g+=d:l-=d}g/=n;l/=n;
+for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}
+return l===0?100:100-100/(1+g/l)}
+function draw(){const c=$('chart'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1;
+c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+const N=Math.min(70,prices.length),off=prices.length-N,e9=emaSeries(prices,9).slice(off),e21=emaSeries(prices,21).slice(off),a=prices.slice(off);
+const all=[...a,...e9,...e21],lo=Math.min(...all),hi=Math.max(...all),rg=(hi-lo)||1;
+ctx.strokeStyle='#263652';ctx.lineWidth=1;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,i*h/4);ctx.lineTo(w,i*h/4);ctx.stroke()}
+const line=(s,col,lw)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineJoin='round';ctx.beginPath();s.forEach((v,i)=>{const x=8+i*(w-16)/(N-1),y=h-10-(v-lo)/rg*(h-20);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()};
+line(e21,'#35d49a',1.6);line(e9,'#f3c969',1.6);line(a,'#79aaff',2)}
+function update(){const e9=emaSeries(prices,9).at(-1),e21=emaSeries(prices,21).at(-1),rv=rsi(prices),f=x=>x.toFixed(dec);
+$('price').textContent=f(prices.at(-1));
+const ch=(prices.at(-1)-prices[0])/prices[0]*100;$('change').textContent=(ch>=0?'+':'')+ch.toFixed(3)+'% since reset (synthetic)';
+$('rsi').textContent=rv===null?'Need more candles':rv.toFixed(1);
+$('rsiNote').textContent=rv===null?'':rv>=70?'High recent upward momentum':rv<=30?'High recent downward momentum':'Moderate momentum';
+$('ema9').textContent=f(e9);$('ema21').textContent=f(e21);
+const t=$('trend');t.textContent=Math.abs(e9-e21)<1e-12?'EMAs converged':e9>e21?'EMA 9 above EMA 21':'EMA 9 below EMA 21';
+t.className=t.textContent.includes('above')?'bull':t.textContent.includes('below')?'bear':'neutral';draw()}
+function reset(){const a=cur();dec=a[2];prices=[a[1]];for(let i=1;i<80;i++)prices.push(Math.max(a[1]*.01,prices.at(-1)+step(prices.at(-1))));update()}
+function fillAssets(){const s=$('asset');s.innerHTML='';ASSETS[$('market').value].forEach(a=>s.add(new Option(a[0],a[0])))}
+$('market').innerHTML=Object.keys(ASSETS).map(k=>`<option>${k}</option>`).join('');fillAssets();
+$('market').onchange=()=>{fillAssets();reset()};$('asset').onchange=reset;$('tf').onchange=reset;
+$('tick').onclick=()=>{prices.push(Math.max(.0001,prices.at(-1)+step(prices.at(-1))));update()};$('reset').onclick=reset;
+// journal (guarded: storage can be unavailable)
+const KEY='marketlab-notes';
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){$('saved').textContent='Could not save: storage is unavailable on this device.';return false}};
+function renderNotes(){const a=load(),ul=$('notes');ul.innerHTML='';
+a.forEach((n,i)=>{const li=document.createElement('li'),box=document.createElement('div'),sp=document.createElement('span'),sm=document.createElement('small'),b=document.createElement('button');
+sp.textContent=n.note;sm.textContent=n.date;box.append(sp,sm);b.className='link';b.textContent='Delete';b.setAttribute('aria-label','Delete observation from '+n.date);
+b.onclick=()=>{a.splice(i,1);if(store(a)){renderNotes()}};li.append(box,b);ul.append(li)});
+if(a.length)$('saved').textContent=a.length+' observation(s) stored on this device.'}
+$('save').onclick=()=>{const t=$('note').value.trim();if(!t)return;const a=load();a.unshift({date:new Date().toLocaleString(),note:t.slice(0,500)});if(store(a.slice(0,30))){$('note').value='';renderNotes()}};
+$('clear').onclick=()=>{if(load().length&&confirm('Delete all saved observations from this device?')){store([]);$('saved').textContent='All observations deleted.';renderNotes()}};
+window.addEventListener('resize',draw);reset();renderNotes();
+</script></body></html>
